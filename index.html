@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#233d35">
+<meta name="description" content="毎日の生活を整える、自分専用の生活管理アプリ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>LIFE NOTE</title>
+<style>
+:root{--green:#233d35;--green2:#39765a;--bg:#f5f7f4;--card:#fff;--ink:#24332c;--muted:#718078;--line:#e5ebe6;--soft:#edf3ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+header{background:var(--green);color:white;padding:20px 18px 24px;border-radius:0 0 22px 22px}header .brand{font-weight:800;letter-spacing:2px;font-size:22px}header p{margin:5px 0 0;color:#d5e4da;font-size:12px}header h1{font-size:20px;margin:20px 0 0}
+main{max-width:680px;margin:auto;padding:16px}.view{display:none}.view.active{display:block}.section-title{font-size:21px;margin:4px 0 4px}.sub{font-size:12px;color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #203b2a08}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted);font-size:12px}.big{font-size:27px;font-weight:800}.progress{height:9px;background:#e8eee9;border-radius:20px;overflow:hidden;margin:10px 0 5px}.progress span{display:block;height:100%;background:var(--green2);width:0}
+button,input,textarea,select{font:inherit}input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);margin:6px 0 10px}textarea{min-height:82px;resize:vertical}
+button{border:0;border-radius:11px;padding:11px 14px;background:var(--green2);color:white;font-weight:650;cursor:pointer}button.secondary{background:var(--soft);color:var(--green)}button.danger{background:#fbeeee;color:#a33}button.small{padding:6px 9px;font-size:12px}
+.formrow{display:grid;grid-template-columns:1fr auto;gap:8px}.task{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{width:19px;height:19px;margin:0;accent-color:var(--green2)}.task .label{flex:1}.task.done .label{text-decoration:line-through;color:#89958e}.tag{font-size:11px;color:#557361;background:var(--soft);padding:4px 8px;border-radius:20px;white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:var(--muted);flex:1;max-width:150px;padding:8px 2px;font-size:11px}nav button.active{color:var(--green);background:var(--soft)}nav span{display:block;font-size:19px;margin-bottom:2px}
+.entry{padding:10px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.entry p{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.empty{color:var(--muted);font-size:13px;padding:12px 0}.notice{background:#f3f6f2;border-radius:12px;padding:12px;font-size:12px;color:#59675f;line-height:1.6}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+</style>
+</head>
+<body>
+<header><div class="brand">LIFE NOTE</div><p>YOUR DAILY LIFE MANAGER</p><h1>毎日を、少しずつ整える。</h1></header>
+<main>
+<section id="home" class="view active">
+<h2 class="section-title">今日の生活</h2><p class="sub" id="today"></p>
+<div class="card"><div class="row"><b>今日のタスク</b><strong id="taskCount">0 / 0</strong></div><div class="progress"><span id="progress"></span></div><div class="muted" id="progressText">今日できることを一つずつ。</div></div>
+<div class="card"><b>やることリスト</b><div id="taskList"></div><div class="formrow"><input id="taskInput" placeholder="タスクを追加"><button id="addTask">追加</button></div></div>
+<div class="notice">全部できなくても大丈夫。休息や家族と過ごす時間も大切な一日です。</div>
+</section>
+<section id="family" class="view">
+<h2 class="section-title">家族・育児</h2><p class="sub">日々の出来事や家族の予定を記録。</p>
+<div class="card"><b>家族メモ</b><textarea id="familyInput" placeholder="例：息子と折り紙をした。娘はよく眠った。"></textarea><button id="addFamily">記録する</button></div>
+<div class="card"><b>記録一覧</b><div id="familyList"></div></div>
+<div class="notice">将来の共有機能では、夫婦それぞれの端末から同じ家族データを見られるようにする予定です。現在はこの端末内の保存です。</div>
+</section>
+<section id="health" class="view">
+<h2 class="section-title">健康・体づくり</h2><p class="sub">体重・運動・食事を無理なく記録。</p>
+<div class="card"><b>健康記録</b><label class="muted" for="weight">体重（kg）</label><input id="weight" type="number" step="0.1" placeholder="例：70.0"><label class="muted" for="healthInput">運動・食事・睡眠メモ</label><textarea id="healthInput" placeholder="例：ダンベル、たんぱく質を意識した食事"></textarea><button id="addHealth">記録する</button></div>
+<div class="card"><b>記録一覧</b><div id="healthList"></div></div>
+</section>
+<section id="money" class="view">
+<h2 class="section-title">家計管理</h2><p class="sub">日々の支出を記録。金額は円単位。</p>
+<div class="card"><div class="muted">登録済み支出合計</div><div class="big" id="expenseTotal">¥0</div></div>
+<div class="card"><b>支出を追加</b><input id="expenseName" placeholder="内容（例：食料品）"><input id="expenseAmount" type="number" min="1" placeholder="金額（円）"><button id="addExpense">支出を登録</button></div>
+<div class="card"><b>支出履歴</b><div id="expenseList"></div></div>
+</section>
+<section id="settings" class="view">
+<h2 class="section-title">設定・データ</h2><p class="sub">記録のバックアップと復元。</p>
+<div class="card"><b>データのバックアップ</b><p class="muted">この端末に保存された記録をJSONファイルとして書き出します。</p><button id="exportData">バックアップを書き出す</button></div>
+<div class="card"><b>バックアップから復元</b><p class="muted">以前書き出したLIFE NOTEのJSONファイルを選択します。現在のデータは置き換わります。</p><input type="file" id="importFile" accept="application/json"><button id="importData" class="secondary">復元する</button></div>
+<div class="card"><b>データ保存について</b><p class="muted">現在はブラウザのローカル領域に保存します。ブラウザのデータ消去や端末変更に備え、定期的にバックアップしてください。夫婦共有には、次段階でログインとクラウドデータベースを追加します。</p></div>
+</section>
+<footer>LIFE NOTE · 試作版 0.2</footer>
+</main>
+<nav>
+<button data-tab="home" class="active"><span>⌂</span>ホーム</button>
+<button data-tab="family"><span>♡</span>家族</button>
+<button data-tab="health"><span>✚</span>健康</button>
+<button data-tab="money"><span>￥</span>家計</button>
+<button data-tab="settings"><span>⚙</span>設定</button>
+</nav>
+<script>
+const KEY='life-note-v02';
+const defaults={tasks:[
+{id:1,label:'朝の片付け・家事',category:'家事',done:false},
+{id:2,label:'息子と一緒に遊ぶ',category:'育児',done:false},
+{id:3,label:'娘の育児記録',category:'育児',done:false},
+{id:4,label:'筋トレ・ストレッチ',category:'健康',done:false},
+{id:5,label:'ITパスポート10分',category:'学習',done:false}],family:[],health:[],expenses:[]};
+let data=load();
+function load(){try{return {...structuredClone(defaults),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return structuredClone(defaults)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateLabel(v){return new Date(v).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
+function render(){
+ const done=data.tasks.filter(t=>t.done).length,total=data.tasks.length;
+ document.getElementById('taskCount').textContent=`${done} / ${total}`;
+ document.getElementById('progress').style.width=(total?done/total*100:0)+'%';
+ document.getElementById('progressText').textContent=total?`達成率 ${Math.round(done/total*100)}%`:'タスクを追加してみましょう';
+ document.getElementById('taskList').innerHTML=data.tasks.length?data.tasks.map(t=>`<div class="task ${t.done?'done':''}"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}><span class="label">${esc(t.label)}</span><span class="tag">${esc(t.category)}</span><button class="small secondary" data-delete-task="${t.id}">削除</button></div>`).join(''):'<div class="empty">タスクはありません。</div>';
+ document.getElementById('familyList').innerHTML=entries(data.family,'family');
+ document.getElementById('healthList').innerHTML=entries(data.health,'health');
+ document.getElementById('expenseTotal').textContent='¥'+data.expenses.reduce((s,e)=>s+e.amount,0).toLocaleString('ja-JP');
+ document.getElementById('expenseList').innerHTML=data.expenses.length?data.expenses.map((e,i)=>`<div class="entry row"><div><b>${esc(e.name)}</b><div class="muted">${dateLabel(e.date)}</div></div><b>¥${e.amount.toLocaleString('ja-JP')}</b><button class="small danger" data-delete-expense="${i}">削除</button></div>`).join(''):'<div class="empty">支出はまだありません。</div>';
+}
+function entries(arr,type){return arr.length?arr.map((e,i)=>`<div class="entry"><div class="row"><span class="muted">${dateLabel(e.date)}</span><button class="small danger" data-delete="${type}:${i}">削除</button></div>${e.weight?`<b>体重 ${esc(e.weight)} kg</b>`:''}<p>${esc(e.text)}</p></div>`).join(''):'<div class="empty">記録はまだありません。</div>'}
+document.getElementById('today').textContent=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===b.dataset.tab))}));
+document.getElementById('addTask').onclick=()=>{let v=document.getElementById('taskInput').value.trim();if(!v)return;data.tasks.push({id:Date.now(),label:v,category:'その他',done:false});document.getElementById('taskInput').value='';save()};
+document.getElementById('taskList').addEventListener('change',e=>{if(e.target.dataset.task){let t=data.tasks.find(t=>t.id==e.target.dataset.task);if(t){t.done=e.target.checked;save()}}});
+document.getElementById('taskList').addEventListener('click',e=>{if(e.target.dataset.deleteTask){data.tasks=data.tasks.filter(t=>t.id!=e.target.dataset.deleteTask);save()}});
+document.getElementById('addFamily').onclick=()=>{let v=document.getElementById('familyInput').value.trim();if(!v)return;data.family.unshift({text:v,date:new Date().toISOString()});document.getElementById('familyInput').value='';save()};
+document.getElementById('addHealth').onclick=()=>{let w=document.getElementById('weight').value, v=document.getElementById('healthInput').value.trim();if(!w&&!v)return;data.health.unshift({weight:w,text:v||'健康記録',date:new Date().toISOString()});document.getElementById('healthInput').value='';save()};
+document.getElementById('addExpense').onclick=()=>{let n=document.getElementById('expenseName').value.trim(),a=Number(document.getElementById('expenseAmount').value);if(!n||!Number.isFinite(a)||a<=0)return;data.expenses.unshift({name:n,amount:a,date:new Date().toISOString()});document.getElementById('expenseName').value='';document.getElementById('expenseAmount').value='';save()};
+document.addEventListener('click',e=>{let d=e.target.dataset.delete;if(d){let [type,i]=d.split(':');data[type].splice(Number(i),1);save()}let x=e.target.dataset.deleteExpense;if(x!==undefined){data.expenses.splice(Number(x),1);save()}});
+document.getElementById('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='life-note-backup.json';a.click();URL.revokeObjectURL(url)};
+document.getElementById('importData').onclick=()=>{let f=document.getElementById('importFile').files[0];if(!f)return alert('バックアップファイルを選択してください');let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.tasks)||!Array.isArray(x.family)||!Array.isArray(x.health)||!Array.isArray(x.expenses))throw Error();if(!confirm('現在の記録を置き換えて復元します。よろしいですか？'))return;data=x;save();alert('復元しました')}catch{alert('ファイル形式を確認してください')}};r.readAsText(f)};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
